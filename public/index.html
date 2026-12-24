@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M13 19l6-6M11.5 14.5l-2 2a3.5 3.5 0 005 5l2-2M20.5 17.5l2-2a3.5 3.5 0 00-5-5l-2 2' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/index.html" class="brand">LinkLite</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="/index.html" class="nav-link active" aria-current="page">Shorten</a>
+          <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container container-narrow">
+      <section class="page-intro">
+        <h1>Shorten a link</h1>
+        <p>Paste any http or https URL to create a short link and track its clicks.</p>
+      </section>
+
+      <section class="card">
+        <form id="shorten-form" class="shorten-form" novalidate>
+          <label for="url-input" class="form-label">Long URL</label>
+          <div class="input-row">
+            <input
+              id="url-input"
+              name="originalUrl"
+              type="url"
+              class="url-input"
+              placeholder="https://example.com/your-long-page"
+              autocomplete="off"
+              required
+            />
+            <button id="shorten-btn" type="submit" class="btn btn-primary">
+              Shorten
+            </button>
+          </div>
+        </form>
+
+        <div id="loading-box" class="status-box status-loading hidden" role="status">
+          Creating your short link...
+        </div>
+
+        <div id="error-box" class="status-box status-error hidden" role="alert"></div>
+      </section>
+
+      <section id="result-card" class="card result-card hidden" aria-live="polite">
+        <h2 class="result-heading">Your short link is ready</h2>
+        <div class="result-row">
+          <a
+            id="short-link-output"
+            class="short-link-output"
+            target="_blank"
+            rel="noopener noreferrer"
+          ></a>
+          <button id="copy-btn" type="button" class="btn btn-secondary">
+            Copy
+          </button>
+        </div>
+        <p class="original-url-note">
+          Original: <span id="original-url-output"></span>
+        </p>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

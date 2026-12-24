@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics Dashboard — LinkLite</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M13 19l6-6M11.5 14.5l-2 2a3.5 3.5 0 005 5l2-2M20.5 17.5l2-2a3.5 3.5 0 00-5-5l-2 2' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/index.html" class="brand">LinkLite</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="/index.html" class="nav-link">Shorten</a>
+          <a href="/dashboard.html" class="nav-link active" aria-current="page">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="page-intro">
+        <h1>Analytics Dashboard</h1>
+        <p>Live link stats and click activity for the last 7 days (Asia/Kolkata).</p>
+      </section>
+
+      <!-- Summary Loading / Error -->
+      <div id="summary-loading" class="status-box status-loading">Loading summary stats...</div>
+      <div id="summary-error" class="status-box status-error hidden" role="alert"></div>
+
+      <!-- Summary Cards -->
+      <section id="summary-cards" class="stats-grid hidden" aria-label="Summary metrics">
+        <article class="card stat-card">
+          <div class="stat-label">Total Links</div>
+          <div id="total-links" class="stat-value">0</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-label">Total Clicks</div>
+          <div id="total-clicks" class="stat-value">0</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-label">Average Clicks</div>
+          <div id="average-clicks" class="stat-value">0</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-label">Top Link</div>
+          <div id="top-link-container"></div>
+        </article>
+      </section>
+
+      <!-- 7-Day Line Chart -->
+      <section class="card">
+        <h2 class="card-title">Clicks Over Time</h2>
+        <p class="card-subtitle">Daily clicks for the last 7 days including today (Asia/Kolkata)</p>
+        <div id="chart-loading" class="status-box status-loading">Loading chart data...</div>
+        <div id="chart-error" class="status-box status-error hidden" role="alert"></div>
+        <div id="chart-wrapper" class="chart-wrapper hidden">
+          <canvas id="clicks-chart" aria-label="Line chart of clicks over the last 7 days"></canvas>
+        </div>
+      </section>
+
+      <!-- All Links Table -->
+      <section class="card">
+        <h2 class="card-title">All Links</h2>
+        <p class="card-subtitle">Newest links first</p>
+
+        <div id="links-loading" class="status-box status-loading">Loading links...</div>
+        <div id="links-error" class="status-box status-error hidden" role="alert"></div>
+        <div id="links-empty" class="status-box status-empty hidden">
+          No links yet. Create your first short link on the Shorten page.
+        </div>
+
+        <div id="table-wrapper" class="table-wrapper hidden">
+          <table class="links-table">
+            <thead>
+              <tr>
+                <th>Original URL</th>
+                <th>Short Link</th>
+                <th>Clicks</th>
+                <th class="cell-action">Action</th>
+              </tr>
+            </thead>
+            <tbody id="links-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="pagination-bar" class="pagination-bar hidden">
+          <button id="prev-btn" type="button" class="btn btn-secondary btn-sm">Previous</button>
+          <span id="pagination-info" class="pagination-info"></span>
+          <button id="next-btn" type="button" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="/dashboard.js"></script>
+  </body>
+</html>
