@@ -2,9 +2,12 @@ import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
+import linkRoutes from "./routes/linkRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
 
 const DB_STATES = {
   0: "disconnected",
@@ -22,6 +25,16 @@ app.get("/health", (req, res) => {
     status: "ok",
     database: dbStatus,
   });
+});
+
+app.use("/api/links", linkRoutes);
+
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ error: "Invalid JSON in request body." });
+  }
+  console.error("Server error:", err.message);
+  res.status(500).json({ error: "Internal server error." });
 });
 
 async function startServer() {
