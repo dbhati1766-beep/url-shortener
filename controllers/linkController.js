@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import Url from "../models/Url.js";
+import Click from "../models/Click.js";
 
 const MAX_RETRIES = 5;
 
@@ -67,6 +68,48 @@ export async function createLink(req, res) {
         .json({ error: "Could not generate a unique short code. Please try again." });
     }
 
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}
+
+export async function redirectLink(req, res) {
+  const { shortCode } = req.params;
+
+  try {
+    const url = await Url.findOneAndUpdate(
+      { shortCode },
+      { $inc: { clickCount: 1 } },
+      { returnDocument: "after" }
+    );
+
+    if (!url) {
+      return res.status(404).send(`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>404 - Link Not Found</title>
+  </head>
+  <body>
+    <h1>404 - Short Link Not Found</h1>
+    <p>The short link you requested does not exist.</p>
+  </body>
+</html>`);
+    }
+
+    try {
+      await Click.create({
+        urlId: url._id,
+        timestamp: new Date(),
+        referrer: req.get("referrer") || "",
+        userAgent: req.get("user-agent") || "",
+      });
+    } catch (clickError) {
+      console.error("Failed to save click analytics:", clickError.message);
+    }
+
+    return res.redirect(302, url.originalUrl);
+  } catch (error) {
+    console.error("Error redirecting short link:", error.message);
     return res.status(500).json({ error: "Internal server error." });
   }
 }

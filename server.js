@@ -3,11 +3,13 @@ import express from "express";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import linkRoutes from "./routes/linkRoutes.js";
+import { redirectLink } from "./controllers/linkController.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(express.static("public"));
 
 const DB_STATES = {
   0: "disconnected",
@@ -28,6 +30,8 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/links", linkRoutes);
+
+app.get("/:shortCode", redirectLink);
 
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
