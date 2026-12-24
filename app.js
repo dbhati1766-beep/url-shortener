@@ -10,6 +10,10 @@ import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
+// Render (and similar hosts) run behind one reverse proxy hop.
+// Setting this to 1 lets Express and express-rate-limit see the real client IP.
+app.set("trust proxy", 1);
+
 app.use(
   helmet({
     contentSecurityPolicy: {
