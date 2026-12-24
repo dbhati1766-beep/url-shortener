@@ -113,3 +113,71 @@ export async function redirectLink(req, res) {
     return res.status(500).json({ error: "Internal server error." });
   }
 }
+
+export async function listLinks(req, res) {
+  const baseUrl = (process.env.BASE_URL || "").replace(/\/+$/, "");
+
+  if (!baseUrl) {
+    return res
+      .status(500)
+      .json({ error: "BASE_URL is not configured on the server." });
+  }
+
+  const page = req.query.page === undefined ? 1 : Number(req.query.page);
+  const rawLimit = req.query.limit === undefined ? 10 : Number(req.query.limit);
+
+  if (!Number.isInteger(page) || page < 1) {
+    return res.status(400).json({ error: "page must be a positive integer." });
+  }
+
+  if (!Number.isInteger(rawLimit) || rawLimit < 1) {
+    return res.status(400).json({ error: "limit must be a positive integer." });
+  }
+
+  const limit = Math.min(rawLimit, 50);
+  const skip = (page - 1) * limit;
+
+  try {
+    const [result] = await Url.aggregate([
+      {
+        $facet: {
+          data: [
+            { $sort: { createdAt: -1, _id: -1 } },
+            { $skip: skip },
+            { $limit: limit },
+            {
+              $project: {
+                _id: 0,
+                originalUrl: 1,
+                shortCode: 1,
+                clickCount: 1,
+                createdAt: 1,
+              },
+            },
+          ],
+          totalCount: [{ $count: "count" }],
+        },
+      },
+    ]);
+
+    const totalLinks = result?.totalCount?.[0]?.count || 0;
+    const totalPages = totalLinks === 0 ? 0 : Math.ceil(totalLinks / limit);
+    const links = (result?.data || []).map((link) => ({
+      ...link,
+      shortUrl: `${baseUrl}/${link.shortCode}`,
+    }));
+
+    return res.json({
+      links,
+      pagination: {
+        page,
+        limit,
+        totalLinks,
+        totalPages,
+      },
+    });
+  } catch (error) {
+    console.error("Error listing links:", error.message);
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}

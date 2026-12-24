@@ -3,6 +3,7 @@ import express from "express";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import linkRoutes from "./routes/linkRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
 import { redirectLink } from "./controllers/linkController.js";
 
 const app = express();
@@ -30,6 +31,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/links", linkRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.get("/:shortCode", redirectLink);
 

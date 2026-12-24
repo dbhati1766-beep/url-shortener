@@ -1,8 +1,9 @@
 import express from "express";
-import { createLink } from "../controllers/linkController.js";
+import { createLink, listLinks } from "../controllers/linkController.js";
 
 const router = express.Router();
 
+router.get("/", listLinks);
 router.post("/", createLink);
 
 export default router;
