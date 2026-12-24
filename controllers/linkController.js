@@ -13,6 +13,16 @@ function isValidHttpUrl(value) {
   }
 }
 
+function isSameHostAsBaseUrl(targetUrl, baseUrl) {
+  try {
+    const target = new URL(targetUrl);
+    const base = new URL(baseUrl);
+    return target.host.toLowerCase() === base.host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 export async function createLink(req, res) {
   const { originalUrl } = req.body ?? {};
 
@@ -34,6 +44,12 @@ export async function createLink(req, res) {
     return res
       .status(500)
       .json({ error: "BASE_URL is not configured on the server." });
+  }
+
+  if (isSameHostAsBaseUrl(trimmedUrl, baseUrl)) {
+    return res
+      .status(400)
+      .json({ error: "You cannot shorten a URL pointing to this service." });
   }
 
   try {

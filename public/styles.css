@@ -416,6 +416,25 @@ body {
   color: var(--muted);
 }
 
+/* Admin Login Card */
+.login-card {
+  max-width: 440px;
+  margin: 2rem auto;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 /* Responsive */
 @media (max-width: 860px) {
   .stats-grid {

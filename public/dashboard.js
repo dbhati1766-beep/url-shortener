@@ -1,3 +1,13 @@
+const authLoading = document.getElementById("auth-loading");
+const loginSection = document.getElementById("login-section");
+const loginForm = document.getElementById("login-form");
+const loginUsername = document.getElementById("login-username");
+const loginPassword = document.getElementById("login-password");
+const loginBtn = document.getElementById("login-btn");
+const loginError = document.getElementById("login-error");
+const logoutBtn = document.getElementById("logout-btn");
+const dashboardContent = document.getElementById("dashboard-content");
+
 const summaryLoading = document.getElementById("summary-loading");
 const summaryError = document.getElementById("summary-error");
 const summaryCards = document.getElementById("summary-cards");
@@ -82,6 +92,52 @@ function formatDayLabel(isoDate) {
   });
 }
 
+function showLoginView(message) {
+  authLoading.classList.add("hidden");
+  dashboardContent.classList.add("hidden");
+  logoutBtn.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+
+  if (clicksChart) {
+    clicksChart.destroy();
+    clicksChart = null;
+  }
+  clearElement(linksTbody);
+
+  if (message) {
+    loginError.textContent = message;
+    loginError.classList.remove("hidden");
+  } else {
+    loginError.textContent = "";
+    loginError.classList.add("hidden");
+  }
+}
+
+function showDashboardView() {
+  authLoading.classList.add("hidden");
+  loginSection.classList.add("hidden");
+  loginError.classList.add("hidden");
+  dashboardContent.classList.remove("hidden");
+  logoutBtn.classList.remove("hidden");
+
+  loadSummary();
+  loadClicksChart();
+  loadLinks(1);
+}
+
+async function checkSession() {
+  try {
+    const response = await fetch("/api/auth/me");
+    if (response.ok) {
+      showDashboardView();
+      return;
+    }
+    showLoginView();
+  } catch {
+    showLoginView("Could not reach the server. Please try again.");
+  }
+}
+
 async function loadSummary() {
   summaryLoading.classList.remove("hidden");
   summaryError.classList.add("hidden");
@@ -89,6 +145,10 @@ async function loadSummary() {
 
   try {
     const response = await fetch("/api/analytics/summary");
+    if (response.status === 401) {
+      showLoginView("Your session expired. Please log in again.");
+      return;
+    }
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -136,6 +196,10 @@ async function loadClicksChart() {
 
   try {
     const response = await fetch("/api/analytics/clicks-over-time");
+    if (response.status === 401) {
+      showLoginView("Your session expired. Please log in again.");
+      return;
+    }
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -206,22 +270,18 @@ function renderLinksRows(links) {
   for (const link of links) {
     const row = document.createElement("tr");
 
-    // Original URL cell
     const originalTd = document.createElement("td");
     originalTd.className = "cell-original";
     originalTd.appendChild(createSafeLink(link.originalUrl, link.originalUrl));
 
-    // Short Link cell
     const shortTd = document.createElement("td");
     shortTd.className = "cell-short";
     shortTd.appendChild(createSafeLink(link.shortUrl, link.shortUrl));
 
-    // Clicks cell
     const clicksTd = document.createElement("td");
     clicksTd.className = "cell-clicks";
     clicksTd.textContent = String(link.clickCount ?? 0);
 
-    // Copy action cell
     const actionTd = document.createElement("td");
     actionTd.className = "cell-action";
     const copyBtn = document.createElement("button");
@@ -262,6 +322,10 @@ async function loadLinks(page) {
 
   try {
     const response = await fetch(`/api/links?page=${page}&limit=${PAGE_LIMIT}`);
+    if (response.status === 401) {
+      showLoginView("Your session expired. Please log in again.");
+      return;
+    }
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -294,6 +358,60 @@ async function loadLinks(page) {
   }
 }
 
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginError.classList.add("hidden");
+
+  const username = loginUsername.value.trim();
+  const password = loginPassword.value;
+
+  if (!username || !password) {
+    loginError.textContent = "Please enter both username and password.";
+    loginError.classList.remove("hidden");
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "Logging in...";
+
+  try {
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      loginError.textContent = data.error || "Login failed. Please try again.";
+      loginError.classList.remove("hidden");
+      return;
+    }
+
+    loginPassword.value = "";
+    showDashboardView();
+  } catch {
+    loginError.textContent = "Network error. Please try again.";
+    loginError.classList.remove("hidden");
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Log in";
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } finally {
+    logoutBtn.disabled = false;
+    loginUsername.value = "";
+    loginPassword.value = "";
+    showLoginView();
+  }
+});
+
 prevBtn.addEventListener("click", () => {
   if (currentPage > 1) {
     loadLinks(currentPage - 1);
@@ -306,6 +424,4 @@ nextBtn.addEventListener("click", () => {
   }
 });
 
-loadSummary();
-loadClicksChart();
-loadLinks(1);
+checkSession();
